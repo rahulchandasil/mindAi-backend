@@ -15,6 +15,7 @@ const notificationRoutes = require("./routes/notification.Routes.js");
 const adminRouter = require("./routes/admin.Routes");
 const analyticsRouter = require("./routes/analytics.Routes");
 const session = require("express-session");
+const MongoStore = require("connect-mongo");
 const passport = require("./config/passport");
 const {
   notFound,
@@ -30,9 +31,13 @@ app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));
 app.use(
   session({
-    secret: process.env.JWT_TOKEN,
+    secret: process.env.JWT_TOKEN || "fallback_secret",
     resave: false,
     saveUninitialized: false,
+    store: MongoStore.create({
+      mongoUrl: process.env.MONGODB_URI,
+      collectionName: "sessions",
+    }),
   })
 );
 
