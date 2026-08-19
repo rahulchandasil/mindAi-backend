@@ -15,7 +15,7 @@ const notificationRoutes = require("./routes/notification.Routes.js");
 const adminRouter = require("./routes/admin.Routes");
 const analyticsRouter = require("./routes/analytics.Routes");
 const session = require("express-session");
-const MongoStore = require("connect-mongo");
+const MongoStore = require("connect-mongo").default;
 const passport = require("./config/passport");
 const {
   notFound,
