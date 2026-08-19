@@ -9,7 +9,7 @@ const {
   deleteNotification,
 } = require("../controllers/notification.Controller");
 
-const { protect } = require("../middlewares/authMiddleware");
+const { protect } = require("../middleWares/authMiddleware");
 
 // Get all notifications
 notificationRouter.get("/", protect, getNotifications);

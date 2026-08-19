@@ -1,7 +1,7 @@
 const asyncHandler = require("express-async-handler");
 const Message = require("../models/message.model");
 const Conversation = require("../models/conversation.model");
-const { generateAIResponse } = require("../services/openai.service");
+const { generateAIResponse } = require("../services/openAi.Service");
 const {
   analyzeMessage
 } = require("../services/analysis.Service.js");
