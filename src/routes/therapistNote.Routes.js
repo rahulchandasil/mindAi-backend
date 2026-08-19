@@ -6,7 +6,7 @@ const {
   getNotes,
   updateNote,
   deleteNote,
-} = require("../controllers/therapistNote.controller");
+} = require("../controllers/therapistNote.Controller");
 
 const { protect } = require("../middleWares/authMiddleware");
 const { authorize } = require("../middleWares/roleMiddleware");

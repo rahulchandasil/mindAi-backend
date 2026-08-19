@@ -2,7 +2,7 @@ const express = require("express");
 
 const chatRouter = express.Router();
 
-const { chatWithAI } = require("../controllers/chat.controller");
+const { chatWithAI } = require("../controllers/chat.Controller");
 
 const { protect } = require("../middleWares/authMiddleware");
 
