@@ -54,6 +54,16 @@ app.use(passport.initialize());
 
 app.use("/api", apiLimiter);
 
+// Root route
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "MindAI Backend API is running",
+    health: "/health",
+    ready: "/ready",
+  });
+});
+
 // Liveness probe
 app.get("/health", (req, res) => {
   res.status(200).json({
