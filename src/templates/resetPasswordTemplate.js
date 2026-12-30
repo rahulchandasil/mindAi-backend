@@ -1,4 +1,14 @@
+const escapeHtml = (value = "") =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 const resetPasswordTemplate = ({ name, resetUrl }) => {
+  const safeName = escapeHtml(name);
+  const safeUrl = escapeHtml(resetUrl);
   return `
 <!DOCTYPE html>
 <html>
@@ -40,7 +50,7 @@ Reset Your Password
 </h2>
 
 <p style="color:#4b5563;font-size:16px;">
-Hi <strong>${name}</strong>,
+Hi <strong>${safeName}</strong>,
 </p>
 
 <p style="color:#4b5563;line-height:1.8;">
@@ -51,7 +61,7 @@ Click the button below to create a new password.
 <div style="text-align:center;margin:35px 0;">
 
 <a
-href="${resetUrl}"
+href="${safeUrl}"
 style="
 background:#4f46e5;
 color:white;
@@ -85,7 +95,7 @@ copy and paste the following URL into your browser:
 </p>
 
 <p style="font-size:12px;color:#2563eb;word-break:break-all;">
-${resetUrl}
+${safeUrl}
 </p>
 
 </td>

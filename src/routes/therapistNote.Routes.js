@@ -7,39 +7,44 @@ const {
   updateNote,
   deleteNote,
 } = require("../controllers/therapistNote.Controller");
-
 const { protect } = require("../middleWares/authMiddleware");
 const { authorize } = require("../middleWares/roleMiddleware");
+const validate = require("../middleWares/validateMiddleware");
+const {
+  idParamSchema,
+  conversationIdParamSchema,
+} = require("../validators/common.validator");
+const { therapistNoteBodySchema } = require("../validators/api.validator");
 
-// Create Note
 therapistNoteRouter.post(
   "/:conversationId",
   protect,
-  authorize("therapist"),
+  authorize("therapist", "admin"),
+  validate({ params: conversationIdParamSchema, body: therapistNoteBodySchema }),
   createNote
 );
 
-// Get Notes
 therapistNoteRouter.get(
   "/:conversationId",
   protect,
-  authorize("therapist"),
+  authorize("therapist", "admin"),
+  validate({ params: conversationIdParamSchema }),
   getNotes
 );
 
-// Update Note
 therapistNoteRouter.put(
   "/:id",
   protect,
   authorize("therapist"),
+  validate({ params: idParamSchema, body: therapistNoteBodySchema }),
   updateNote
 );
 
-// Delete Note
 therapistNoteRouter.delete(
   "/:id",
   protect,
   authorize("therapist"),
+  validate({ params: idParamSchema }),
   deleteNote
 );
 

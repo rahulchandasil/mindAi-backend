@@ -35,4 +35,9 @@ const alertSchema = new mongoose.Schema(
   },
 );
 
+alertSchema.index({ status: 1, createdAt: -1 });
+alertSchema.index({ assignedTherapist: 1, status: 1, createdAt: -1 });
+alertSchema.index({ conversation: 1, status: 1 });
+alertSchema.index({ user: 1 });
+
 module.exports = mongoose.model("Alert", alertSchema);

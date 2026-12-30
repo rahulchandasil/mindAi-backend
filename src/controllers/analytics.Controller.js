@@ -4,51 +4,71 @@ const Conversation = require("../models/conversation.model");
 const Alert = require("../models/alert.model");
 
 const getAnalytics = asyncHandler(async (req, res) => {
-  const conversations = await Conversation.find({
-    user: req.user._id,
-  }).sort({ createdAt: 1 });
+  const userId = req.user._id;
 
-  const totalConversations = conversations.length;
+  const [aggResult, totalAlerts] = await Promise.all([
+    Conversation.aggregate([
+      { $match: { user: userId } },
+      { $sort: { createdAt: 1 } },
+      {
+        $facet: {
+          summary: [
+            {
+              $group: {
+                _id: null,
+                totalConversations: { $sum: 1 },
+                averageMood: { $avg: "$moodScore" },
+                highRisk: {
+                  $sum: { $cond: [{ $eq: ["$maxRiskLevel", "high"] }, 1, 0] },
+                },
+                mediumRisk: {
+                  $sum: { $cond: [{ $eq: ["$riskLevel", "medium"] }, 1, 0] },
+                },
+                lowRisk: {
+                  $sum: { $cond: [{ $eq: ["$riskLevel", "low"] }, 1, 0] },
+                },
+              },
+            },
+          ],
+          moodHistory: [
+            { $sort: { createdAt: -1 } },
+            { $limit: 50 },
+            { $sort: { createdAt: 1 } },
+            {
+              $project: {
+                _id: 0,
+                date: "$createdAt",
+                moodScore: 1,
+                riskLevel: 1,
+              },
+            },
+          ],
+        },
+      },
+    ]),
+    Alert.countDocuments({ user: userId }),
+  ]);
 
-  const averageMood =
-    totalConversations > 0
-      ? (
-          conversations.reduce(
-            (sum, c) => sum + c.moodScore,
-            0
-          ) / totalConversations
-        ).toFixed(1)
-      : 0;
-
-  const highRisk = conversations.filter(
-    (c) => c.riskLevel === "high"
-  ).length;
-
-  const mediumRisk = conversations.filter(
-    (c) => c.riskLevel === "medium"
-  ).length;
-
-  const lowRisk = conversations.filter(
-    (c) => c.riskLevel === "low"
-  ).length;
-
-  const totalAlerts = await Alert.countDocuments({
-    user: req.user._id,
-  });
-
-  const moodHistory = conversations.map((c) => ({
-    date: c.createdAt,
-    moodScore: c.moodScore,
-  }));
+  const facet = aggResult[0] || { summary: [], moodHistory: [] };
+  const summary = facet.summary[0] || {
+    totalConversations: 0,
+    averageMood: 0,
+    highRisk: 0,
+    mediumRisk: 0,
+    lowRisk: 0,
+  };
 
   res.json({
-    totalConversations,
-    averageMood,
-    highRisk,
-    mediumRisk,
-    lowRisk,
+    totalConversations: summary.totalConversations,
+    averageMood:
+      summary.totalConversations > 0
+        ? Number(summary.averageMood.toFixed(1))
+        : 0,
+    highRisk: summary.highRisk,
+    mediumRisk: summary.mediumRisk,
+    lowRisk: summary.lowRisk,
     totalAlerts,
-    moodHistory,
+    moodHistory: facet.moodHistory,
   });
 });
 

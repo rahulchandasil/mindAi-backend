@@ -8,22 +8,36 @@ const {
   markAllAsRead,
   deleteNotification,
 } = require("../controllers/notification.Controller");
-
 const { protect } = require("../middleWares/authMiddleware");
+const validate = require("../middleWares/validateMiddleware");
+const {
+  idParamSchema,
+  paginationQuerySchema,
+} = require("../validators/common.validator");
 
-// Get all notifications
-notificationRouter.get("/", protect, getNotifications);
+notificationRouter.get(
+  "/",
+  protect,
+  validate({ query: paginationQuerySchema }),
+  getNotifications
+);
 
-// Get unread notification count
 notificationRouter.get("/unread-count", protect, getUnreadCount);
 
-// Mark all notifications as read
 notificationRouter.patch("/read-all", protect, markAllAsRead);
 
-// Mark one notification as read
-notificationRouter.patch("/:id/read", protect, markAsRead);
+notificationRouter.patch(
+  "/:id/read",
+  protect,
+  validate({ params: idParamSchema }),
+  markAsRead
+);
 
-// Delete notification
-notificationRouter.delete("/:id", protect, deleteNotification);
+notificationRouter.delete(
+  "/:id",
+  protect,
+  validate({ params: idParamSchema }),
+  deleteNotification
+);
 
 module.exports = notificationRouter;

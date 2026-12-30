@@ -28,11 +28,13 @@ const userSchema = new mongoose.Schema(
     resetPasswordToken: {
       type: String,
       default: null,
+      select: false,
     },
 
     resetPasswordExpire: {
       type: Date,
       default: null,
+      select: false,
     },
 
     role: {
@@ -59,5 +61,8 @@ const userSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+
+userSchema.index({ role: 1 });
+userSchema.index({ resetPasswordToken: 1 }, { sparse: true });
 
 module.exports = mongoose.model("User", userSchema);

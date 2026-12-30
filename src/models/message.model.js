@@ -19,11 +19,26 @@ const messageSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+
+    moodScore: {
+      type: Number,
+      min: 1,
+      max: 10,
+      default: null,
+    },
+
+    riskLevel: {
+      type: String,
+      enum: ["low", "medium", "high"],
+      default: null,
+    },
   },
   {
     timestamps: true,
   }
 );
+
+messageSchema.index({ conversation: 1, createdAt: 1 });
 
 module.exports = mongoose.model(
   "Message",

@@ -1,21 +1,37 @@
 const asyncHandler = require("express-async-handler");
 const Notification = require("../models/notification.model");
 
-// Get all notifications for logged-in user
+// Get all notifications for logged-in user (paginated)
 const getNotifications = asyncHandler(async (req, res) => {
-  const notifications = await Notification.find({
-    receiver: req.user._id,
-  })
-    .sort({ createdAt: -1 })
-    .populate("sender", "name email");
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 20;
+  const skip = (page - 1) * limit;
 
-  res.json(notifications);
+  const [notifications, total] = await Promise.all([
+    Notification.find({ receiver: req.user._id })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate("sender", "name email avatar"),
+    Notification.countDocuments({ receiver: req.user._id }),
+  ]);
+
+  res.json({
+    success: true,
+    data: notifications,
+    meta: {
+      page,
+      limit,
+      total,
+      hasMore: skip + notifications.length < total,
+    },
+  });
 });
 
-// Get unread notification count
+// Get unread notification count (FIXED: query `receiver`, not `user`)
 const getUnreadCount = asyncHandler(async (req, res) => {
   const count = await Notification.countDocuments({
-    user: req.user._id,
+    receiver: req.user._id,
     isRead: false,
   });
 
@@ -55,6 +71,7 @@ const markAllAsRead = asyncHandler(async (req, res) => {
   );
 
   res.json({
+    success: true,
     message: "All notifications marked as read",
   });
 });
@@ -76,6 +93,7 @@ const deleteNotification = asyncHandler(async (req, res) => {
   await notification.deleteOne();
 
   res.json({
+    success: true,
     message: "Notification deleted",
   });
 });

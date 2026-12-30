@@ -17,6 +17,12 @@ const conversationSchema = new mongoose.Schema(
       default: "low",
     },
 
+    maxRiskLevel: {
+      type: String,
+      enum: ["low", "medium", "high"],
+      default: "low",
+    },
+
     moodScore: {
       type: Number,
       default: 5,
@@ -35,4 +41,9 @@ const conversationSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+
+conversationSchema.index({ user: 1, updatedAt: -1 });
+conversationSchema.index({ user: 1, riskLevel: 1 });
+conversationSchema.index({ user: 1, createdAt: 1 });
+
 module.exports = mongoose.model("Conversation", conversationSchema);

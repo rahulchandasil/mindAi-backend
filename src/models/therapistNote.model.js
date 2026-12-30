@@ -25,6 +25,9 @@ const therapistNoteSchema = new mongoose.Schema(
   }
 );
 
+therapistNoteSchema.index({ conversation: 1, createdAt: -1 });
+therapistNoteSchema.index({ therapist: 1, createdAt: -1 });
+
 module.exports = mongoose.model(
   "TherapistNote",
   therapistNoteSchema

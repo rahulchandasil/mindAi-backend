@@ -5,72 +5,78 @@ const Conversation = require("../models/conversation.model");
 const Message = require("../models/message.model");
 const Alert = require("../models/alert.model");
 
-const getDashboardStats = asyncHandler(
-  async (req, res) => {
+const getDashboardStats = asyncHandler(async (req, res) => {
+  const [
+    totalUsers,
+    totalConversations,
+    totalMessages,
+    totalAlerts,
+    pendingAlerts,
+    resolvedAlerts,
+  ] = await Promise.all([
+    User.countDocuments(),
+    Conversation.countDocuments(),
+    Message.countDocuments(),
+    Alert.countDocuments(),
+    Alert.countDocuments({ status: "pending" }),
+    Alert.countDocuments({ status: "resolved" }),
+  ]);
 
-    const totalUsers =
-      await User.countDocuments();
+  res.json({
+    totalUsers,
+    totalConversations,
+    totalMessages,
+    totalAlerts,
+    pendingAlerts,
+    resolvedAlerts,
+  });
+});
 
-    const totalConversations =
-      await Conversation.countDocuments();
+const getAllUsers = asyncHandler(async (req, res) => {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 20;
+  const skip = (page - 1) * limit;
 
-    const totalMessages =
-      await Message.countDocuments();
+  const [users, total] = await Promise.all([
+    User.find()
+      .select("-password -resetPasswordToken -resetPasswordExpire")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
+    User.countDocuments(),
+  ]);
 
-    const totalAlerts =
-      await Alert.countDocuments();
+  res.json({
+    success: true,
+    data: users,
+    meta: {
+      page,
+      limit,
+      total,
+      hasMore: skip + users.length < total,
+    },
+  });
+});
 
-    const pendingAlerts =
-      await Alert.countDocuments({
-        status: "pending",
-      });
+const updateUserRole = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id).select(
+    "-password -resetPasswordToken -resetPasswordExpire"
+  );
 
-    const resolvedAlerts =
-      await Alert.countDocuments({
-        status: "resolved",
-      });
-
-    res.json({
-      totalUsers,
-      totalConversations,
-      totalMessages,
-      totalAlerts,
-      pendingAlerts,
-      resolvedAlerts,
-    });
+  if (!user) {
+    res.status(404);
+    throw new Error("User not found");
   }
-);
 
+  user.role = req.body.role;
+  await user.save();
 
-const getAllUsers = asyncHandler(
-  async (req, res) => {
-    const users = await User.find()
-      .select("-password")
-      .sort({ createdAt: -1 });
-
-    res.json(users);
-  }
-);
-
-const updateUserRole = asyncHandler(
-  async (req, res) => {
-
-    const user = await User.findById(
-      req.params.id
-    );
-
-    if (!user) {
-      res.status(404);
-      throw new Error("User not found");
-    }
-
-    user.role = req.body.role;
-
-    await user.save();
-
-    res.json(user);
-  }
-);
+  res.json({
+    success: true,
+    message: "User role updated successfully",
+    data: user,
+  });
+});
 
 module.exports = {
   getDashboardStats,
